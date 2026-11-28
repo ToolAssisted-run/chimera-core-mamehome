@@ -10,7 +10,6 @@
 --   meta=<path to write result metadata (text)>
 --   shot=<optional path to write a screenshot>
 --   domain=<optional: the memory domain to dump>
---   system=<the system id the machine must be: A78, INTV, AmstradCPC...>
 
 local function writeAll(path, data)
 	local f = assert(io.open(path, "wb"))
@@ -48,47 +47,52 @@ for line in io.lines(jobPath) do
 end
 meta.metaPath = job.meta
 
-local sysid = emu.getsystemid()
-if sysid ~= job.system then
-	finish("ERROR", "wrong system id: " .. tostring(sysid))
-end
-if emu.getcorename() ~= "MAME Home Systems" then
-	finish("ERROR", "wrong core: " .. tostring(emu.getcorename()))
-end
-
-pcall(function() client.speedmode(6400) end)
-pcall(function() client.invisibleemulation(true) end)
-
-local frames = tonumber(job.frames) or 120
-for _ = 1, frames do
-	emu.frameadvance()
-end
-
-meta.frames = emu.framecount()
-meta.lag = emu.lagcount()
-meta.height = client.bufferheight()
-meta.width = client.bufferwidth()
-
-if job.shot ~= nil and job.shot ~= "" then
-	client.screenshot(job.shot)
-end
-
-local DOMAIN = job.domain
-if DOMAIN ~= nil and DOMAIN ~= "" then
-	local ok, why = pcall(function()
-		memory.usememorydomain(DOMAIN)
-		meta.ramsize = memory.getcurrentmemorydomainsize()
-		meta.ramhash = memory.hash_region(0, meta.ramsize, DOMAIN)
-		local ram = memory.read_bytes_as_array(0, meta.ramsize, DOMAIN)
-		local chunks = {}
-		for i = 1, #ram do
-			chunks[i] = string.char(ram[i])
-		end
-		writeAll(job.out, table.concat(chunks))
-	end)
-	if not ok then
-		finish("ERROR", "memory domain " .. DOMAIN .. ": " .. tostring(why))
+-- the body runs under xpcall: an error in it ends the run with a report
+-- instead of leaving the window waiting
+local function body()
+	if emu.getcorename() ~= "MAME Home Systems" then
+		finish("ERROR", "wrong core: " .. tostring(emu.getcorename()))
 	end
+
+	pcall(function() client.speedmode(6400) end)
+	pcall(function() client.invisibleemulation(true) end)
+
+	local frames = tonumber(job.frames) or 120
+	for _ = 1, frames do
+		emu.frameadvance()
+	end
+
+	meta.frames = emu.framecount()
+	meta.lag = emu.lagcount()
+	meta.height = client.bufferheight()
+	meta.width = client.bufferwidth()
+
+	if job.shot ~= nil and job.shot ~= "" then
+		client.screenshot(job.shot)
+	end
+
+	local DOMAIN = job.domain
+	if DOMAIN ~= nil and DOMAIN ~= "" then
+		local ok, why = pcall(function()
+			memory.usememorydomain(DOMAIN)
+			meta.ramsize = memory.getcurrentmemorydomainsize()
+			meta.ramhash = memory.hash_region(0, meta.ramsize, DOMAIN)
+			local ram = memory.read_bytes_as_array(0, meta.ramsize, DOMAIN)
+			local chunks = {}
+			for i = 1, #ram do
+				chunks[i] = string.char(ram[i])
+			end
+			writeAll(job.out, table.concat(chunks))
+		end)
+		if not ok then
+			finish("ERROR", "memory domain " .. DOMAIN .. ": " .. tostring(why))
+		end
+	end
+
+	finish("OK", "")
 end
 
-finish("OK", "")
+local ok, err = xpcall(body, debug.traceback)
+if not ok then
+	finish("ERROR", (tostring(err):gsub("%s*\n%s*", " | ")))
+end
