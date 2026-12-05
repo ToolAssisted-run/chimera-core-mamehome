@@ -32,3 +32,4 @@ bbcb       BBC         BBC Micro
 bbcbp      BBC         BBC Micro
 bbcbp128   BBC         BBC Micro
 bbcm       BBC         BBC Micro
+supracan   SuperACan   Super A'Can

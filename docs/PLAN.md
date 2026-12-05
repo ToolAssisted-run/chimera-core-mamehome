@@ -309,3 +309,71 @@ reads the kinds the README names for the game and checks each is in the
 slot; with the old slot it fails, naming dsd, ssd and uef.
 
 Not tried: a BBC Micro with its ROMs, as before (no Acorn ROMs here).
+
+## The Super A'Can (2026-12-05, chimera#640, owner-decided)
+
+Chimera issue 640 asked for the Funtech Super A'Can. The owner decided on
+2026-12-05 to add it here. MAME's driver (`umc/supracan.cpp`, BSD-3-Clause)
+is in the pinned MAME and marked as working since 2025-12-18, with its
+sound and graphics marked imperfect. MAME's software list marks 8 of the
+12 games as partly working and 4 as not working (Formosa Duel, Speedy
+Dragon, Super Taiwanese Baseball League, Rebel Star).
+
+- `drivers.txt` adds `umc/supracan.cpp` and `machines.txt` the machine
+  `supracan` as the system "SuperACan". The package was generated again
+  from the walk; only the Super A'Can's entries changed.
+- **Firmware**: four files, from the walk: the console's three internal
+  ROMs (`internal_68k.bin` 4 KB, `internal_6502_1.bin` and
+  `internal_6502_2.bin` 8 KB each) and the lockout chip's 16-byte ROM
+  (`umc6650.bin`), which MAME keeps as a file of the chip's own.
+- **Controls**: MAME names the pad's buttons by what is printed on them
+  ("P1 Button A", "P1 Joypad Up"), and its Start buttons as the console's
+  ("1 Player Start"). The core now names an unnamed start button as its
+  player's Start ("P1 Start"), beside that player's other buttons; no
+  other machine of this core has one. The default keys are the SNES
+  layout of Chimera's SNES cores (the A'Can pad has the SNES pad's
+  buttons in the same places); the movie letters are the printed ones.
+- **Cartridges**: a `.bin`, which MAME reads straight into its 16-bit
+  words (a word's low byte first, as the software list's dumps are). Super
+  Light Saga is two chips; the software list puts the 1 MB chip right
+  after the 2 MB one, so one file of the two joined is the same cartridge.
+- **Not done**: a cartridge's battery-backed save memory. MAME gives a
+  cartridge its save memory only when it comes from the software list,
+  whose entry says its size; a cartridge from a file has none (reads give
+  &FF), so a game that saves cannot. Carrying the software list's sizes,
+  as patch 0007 carries the Intellivision's list, would fix it.
+
+### The test cartridge
+
+The machine needs a cartridge to start (MAME refuses it without one), and
+the owner has no Super A'Can game, so `tests/make-acan.py` writes one. The
+console's internal 68000 ROM checks a cartridge before it hands over to
+it: 64 words at &2000 must be its own words at &954, and each of 20 rows
+of 16 words after them is summed 15 times with weights of 1 to 16, some
+negated, against 300 sums the ROM keeps. The script reads the ROM when the
+test runs, copies the 64 words and solves each row's sums in whole numbers
+(echelon form by column operations, then the solution moved near zero), so
+nothing of the ROM is in this repository. Its program waits for each
+vertical blank, counts the frames, reads both pads in MAME's direct mode
+and puts the count mixed with the pads in palette entry 0, the backdrop.
+
+Measured with the four ROMs from the owner's folder (their SHA-1s match
+MAME's): the boot ROM starts the cartridge within 5 frames (115 frames
+counted of 120); each of the 24 controls sets its own bit of the pad words
+(P1 and P2: up, down, left, right, A, B, X, Y, L, R, Select, Start in bits
+11, 10, 9, 8, 15, 14, 7, 6, 5, 4, 12, 13); no more than the 5 boot frames
+are lag frames when the program reads the pads, and all 120 are when it
+reads none; the sandbox gives the reference's digests every 50 frames under
+a wander over every control, a run without the wander differs, and a state
+saved and loaded every frame or moved to a new sandbox changes nothing;
+without `umc6650.bin` the machine is refused, naming it. Two planted faults
+were caught: one word of the checked block off by one (the boot ROM no
+longer starts the cartridge: 5 tests fail, 0 frames counted), and the two
+pads' words swapped in the program (the wiring test fails). The test
+script's wiring helper stopped the whole script with a Python error when
+the program's memory was not found; it now reports that test as failed.
+
+The test script: 30 passed, 0 failed, 9 skipped (the other machines'
+local folders, absent here), Chimera's package checks among them.
+
+No Super A'Can game has been run.

@@ -28,9 +28,9 @@ MAME is never edited in place. A change to it is a numbered patch in
 
 ## The machines
 
-`waterbox/drivers.txt` lists the seven driver files built. MAME's own build
+`waterbox/drivers.txt` lists the eleven driver files built. MAME's own build
 takes that list and works out which processors, chips and devices they need;
-they declare 67 machines. `waterbox/machines.txt` says which of them the
+they declare 103 machines. `waterbox/machines.txt` says which of them the
 package offers, and the system each one is.
 
 ## The two flavors

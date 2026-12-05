@@ -109,6 +109,9 @@ PREFERRED = {
     "Down-Down-Left": "f", "Down-Down-Right": "h", "Down-Right": "i", "Right-Down-Right": "j",
     "Right-Up-Right": "k", "Up-Right": "m", "Up-Up-Right": "n",
     "Previous Disk": "{", "Next Disk": "}", "Eject Disk": "~",
+    # the Super A'Can's pad, which MAME names by what is printed on it
+    "Joypad Up": "U", "Joypad Down": "D", "Joypad Left": "L", "Joypad Right": "R",
+    "Button A": "A", "Button B": "B", "Button X": "X", "Button Y": "Y", "Button L": "l", "Button R": "r",
 }
 POOL = [chr(c) for c in range(0x21, 0x7f) if chr(c) not in ".|"]
 
@@ -210,6 +213,16 @@ PAD = {
     "Upper": "Z, J{n} B1, X{n} A", "Lower-Left": "X, J{n} B2, X{n} B", "Lower-Right": "C, J{n} B3, X{n} X",
     "Push Down": "Z, J{n} B1, X{n} A", "Pull Up": "X, J{n} B2, X{n} B",
     "Twist Clockwise": "C, J{n} B3, X{n} RightShoulder", "Twist Counterclockwise": "V, J{n} B4, X{n} LeftShoulder",
+    # the Super A'Can's pad, laid out as the SNES pad is in Chimera's SNES
+    # cores (its buttons sit where the SNES pad's do)
+    "Joypad Up": "Up, J{n} POV0U, X{n} DpadUp, X{n} LStickUp",
+    "Joypad Down": "Down, J{n} POV0D, X{n} DpadDown, X{n} LStickDown",
+    "Joypad Left": "Left, J{n} POV0L, X{n} DpadLeft, X{n} LStickLeft",
+    "Joypad Right": "Right, J{n} POV0R, X{n} DpadRight, X{n} LStickRight",
+    "Button A": "X, J{n} B3, X{n} B", "Button B": "Z, J{n} B2, X{n} A",
+    "Button X": "S, J{n} B4, X{n} Y", "Button Y": "A, J{n} B1, X{n} X",
+    "Button L": "W, J{n} B5, X{n} LeftShoulder", "Button R": "E, J{n} B6, X{n} RightShoulder",
+    "Select": "Space, J{n} B9, X{n} Back", "Start": "Enter, J{n} B10, X{n} Start",
 }
 KEYPAD = {str(d): "Keypad%d" % d for d in range(10)}
 KEYPAD.update({"Clear": "KeypadDecimal", "Enter": "KeypadEnter"})

@@ -2000,6 +2000,32 @@
    "Previous Disk": "PageUp",
    "Next Disk": "PageDown",
    "Eject Disk": "Insert"
+  },
+  "Super A'Can Controls": {
+   "P1 Joypad Up": "Up, J1 POV0U, X1 DpadUp, X1 LStickUp",
+   "P1 Joypad Down": "Down, J1 POV0D, X1 DpadDown, X1 LStickDown",
+   "P1 Joypad Left": "Left, J1 POV0L, X1 DpadLeft, X1 LStickLeft",
+   "P1 Joypad Right": "Right, J1 POV0R, X1 DpadRight, X1 LStickRight",
+   "P1 Button A": "X, J1 B3, X1 B",
+   "P1 Button X": "S, J1 B4, X1 Y",
+   "P1 Button B": "Z, J1 B2, X1 A",
+   "P1 Button Y": "A, J1 B1, X1 X",
+   "P1 Button L": "W, J1 B5, X1 LeftShoulder",
+   "P1 Button R": "E, J1 B6, X1 RightShoulder",
+   "P1 Select": "Space, J1 B9, X1 Back",
+   "P1 Start": "Enter, J1 B10, X1 Start",
+   "P2 Joypad Up": "J2 POV0U, X2 DpadUp, X2 LStickUp",
+   "P2 Joypad Down": "J2 POV0D, X2 DpadDown, X2 LStickDown",
+   "P2 Joypad Left": "J2 POV0L, X2 DpadLeft, X2 LStickLeft",
+   "P2 Joypad Right": "J2 POV0R, X2 DpadRight, X2 LStickRight",
+   "P2 Button A": "J2 B3, X2 B",
+   "P2 Button X": "J2 B4, X2 Y",
+   "P2 Button B": "J2 B2, X2 A",
+   "P2 Button Y": "J2 B1, X2 X",
+   "P2 Button L": "J2 B5, X2 LeftShoulder",
+   "P2 Button R": "J2 B6, X2 RightShoulder",
+   "P2 Select": "J2 B9, X2 Back",
+   "P2 Start": "J2 B10, X2 Start"
   }
  }
 }

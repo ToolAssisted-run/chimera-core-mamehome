@@ -1,10 +1,10 @@
 # AGENTS.md - MAME home systems core for Chimera
 
-This repository builds eight home systems of MAME (Atari 7800, Intellivision,
-Vectrex, Odyssey 2, Channel F, Amstrad CPC, TI-83, BBC Micro) as one sandboxed guest for
+This repository builds nine home systems of MAME (Atari 7800, Intellivision,
+Vectrex, Odyssey 2, Channel F, Amstrad CPC, TI-83, BBC Micro, Super A'Can) as one sandboxed guest for
 Chimera (https://github.com/ToolAssisted-run/chimera), a frontend for
 tool-assisted speedruns. MAME is not forked: its own build system builds its
-libraries for ten driver files, and `waterbox/` replaces its frontend and
+libraries for eleven driver files, and `waterbox/` replaces its frontend and
 SDL layer. The result is one file, `mamehome.chimeraCore`: the guest binary
 `core.wbx` plus the declarations Chimera reads. `docs/BUILDING.md` has the
 detail behind every command here, and `docs/PLAN.md` what was decided, what
@@ -36,7 +36,7 @@ was measured and what is not done. The arcade core
   `default_keybinds.json` (both committed) from the walk, with
   `waterbox.template.json` for what every machine shares.
 - `waterbox/run-gate.sh` - the test script. `tests/make-cpr.py`,
-  `make-a78.py`, `make-o2.py`, `make-83p.py`, `make-dsk.py` - the test
+  `make-a78.py`, `make-o2.py`, `make-acan.py`, `make-83p.py`, `make-dsk.py` - the test
   cartridges, the TI-83 test program and the CPC test disks;
   `type-keys.py` types text on a CPC's keyboard. `tests/run-frontend.sh` - the window test.
 - `waterbox/libco/` - ares's libco. `guest-shim/`, `native-shim/` - headers.

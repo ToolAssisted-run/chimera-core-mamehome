@@ -17,7 +17,7 @@
 # The GX4000 has no ROM of its own, so the tests that use it run anywhere, CI
 # included, on a cartridge tests/make-cpr.py writes. The other machines need
 # their firmware, which cannot be distributed: put a folder per machine in
-# tests/roms-local (intv, channelf, vectrex: the firmware under MAME's names,
+# tests/roms-local (intv, channelf, vectrex, supracan: the firmware under MAME's names,
 # a game, and the "settings" and "slots" files), or point HOME_ROMS at such a
 # folder. Each of those tests says SKIP when its folder is absent.
 #
@@ -250,6 +250,11 @@ byte() { awk -v o="$2" '{print strtonum("0x" $(o+1))}' "$1"; }
 wiring() {
 	wr_label="$1"; wr_dir="$2"; wr_sig="$3"; wr_panel="$4"; wr_first="$5"; wr_n="$6"; wr_want="$7"; shift 7
 	prog_run "$wr_dir" "$wr_sig" "$wr_label-idle" 120
+	# a program that never ran left no memory to read: a failure, not a crash
+	if [ ! -s "$work/$wr_label-idle.ram" ]; then
+		report FAIL "$wr_label: each control reaches the input it is wired to" "the test program's memory was not found"
+		return 0
+	fi
 	wr_got=""
 	for c in "$@"; do
 		i="$(index "$wr_panel" "$c")"
@@ -306,7 +311,7 @@ machine_tests() { # <label> <folder> <frames>
 machine_tests gx4000 "$work/gx" 600
 
 # ------------------------------------ 3. machines that need firmware
-for m in intv:3000 channelf:1500 vectrex:1500 a7800:1500 odyssey2:1500 cpc:3000 ti83:1500 bbc:3000; do
+for m in intv:3000 channelf:1500 vectrex:1500 a7800:1500 odyssey2:1500 cpc:3000 ti83:1500 bbc:3000 supracan:1500; do
 	name="${m%%:*}"; frames="${m#*:}"
 	if [ ! -f "$roms/$name/settings" ]; then
 		report SKIP "$name: its tests" "no folder $roms/$name"
@@ -317,6 +322,12 @@ for m in intv:3000 channelf:1500 vectrex:1500 a7800:1500 odyssey2:1500 cpc:3000 
 	[ "$name" = a7800 ] && python3 "$root/tests/make-a78.py" "$work/a7800/test.a78" > /dev/null
 	[ "$name" = odyssey2 ] && python3 "$root/tests/make-o2.py" "$work/odyssey2/test.bin" > /dev/null
 	[ "$name" = ti83 ] && python3 "$root/tests/make-83p.py" "$work/ti83/test.83p" > /dev/null
+	# the Super A'Can's game is a cartridge the test writes, which passes the
+	# check its boot ROM makes (the folder holds the four internal ROMs)
+	if [ "$name" = supracan ]; then
+		python3 "$root/tests/make-acan.py" "$work/supracan/internal_68k.bin" "$work/supracan/test.bin" > /dev/null
+		printf '{"game":["test.bin"]}' > "$work/supracan/slots"
+	fi
 	"$wbxrun" "$core" "$work/$name" --frames 1 --list-panel > "$work/$name.panel" 2> /dev/null || true
 	reported "$work/$name.panel" > "$work/$name.core-names"
 	declared "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['machine'])" "$roms/$name/settings")" > "$work/$name.declared-names"
@@ -340,6 +351,38 @@ if [ -f "$work/odyssey2/test.bin" ]; then
 	wiring odyssey2 "$work/odyssey2" 'O2T!' "$work/odyssey2.panel" 22 2 \
 		"0.0 0.2 0.3 0.1 0.4 1.0 1.2 1.3 1.1 1.4" \
 		"P1 Up" "P1 Down" "P1 Left" "P1 Right" "P1 Button 1" "P2 Up" "P2 Down" "P2 Left" "P2 Right" "P2 Button 1"
+fi
+# the Super A'Can: the test cartridge (tests/make-acan.py) runs only if the
+# boot ROM accepted it; it counts its frames, and keeps each pad's word as
+# MAME's direct read gives it (a held button is 1): pad 1 in bytes 8-9 and
+# pad 2 in bytes 10-11 of its memory, low byte first; bits 4 to 15 are R, L,
+# Y, X, right, left, down, up, Select, Start, B, A
+if [ -f "$work/supracan/test.bin" ]; then
+	prog_run "$work/supracan" ACNT supracan-idle 120
+	# (no memory found, when the cartridge never ran: no count)
+	lo="$(byte "$work/supracan-idle.ram" 0)"; hi="$(byte "$work/supracan-idle.ram" 1)"
+	frames="$(( ${lo:-0} + 256 * ${hi:-0} ))"
+	check "supracan: the boot ROM starts the test cartridge, which counts its frames" "$frames frames counted of 120" \
+		sh -c "[ $frames -ge 100 ] && [ $frames -le 121 ]"
+	wiring supracan "$work/supracan" ACNT "$work/supracan.panel" 8 4 \
+		"1.3+ 1.2+ 1.1+ 1.0+ 1.7+ 1.6+ 0.7+ 0.6+ 0.5+ 0.4+ 1.4+ 1.5+ 3.3+ 3.2+ 3.1+ 3.0+ 3.7+ 3.6+ 2.7+ 2.6+ 2.5+ 2.4+ 3.4+ 3.5+" \
+		"P1 Joypad Up" "P1 Joypad Down" "P1 Joypad Left" "P1 Joypad Right" "P1 Button A" "P1 Button B" \
+		"P1 Button X" "P1 Button Y" "P1 Button L" "P1 Button R" "P1 Select" "P1 Start" \
+		"P2 Joypad Up" "P2 Joypad Down" "P2 Joypad Left" "P2 Joypad Right" "P2 Button A" "P2 Button B" \
+		"P2 Button X" "P2 Button Y" "P2 Button L" "P2 Button R" "P2 Select" "P2 Start"
+	copy_folder "$work/supracan" supracan-nopad
+	python3 "$root/tests/make-acan.py" "$work/supracan/internal_68k.bin" "$work/supracan-nopad/test.bin" nopad > /dev/null
+	"$wbxrun" "$core" "$work/supracan-nopad" --frames 120 --report 120 > "$work/supracan-nopad.out" 2>&1 || true
+	lg_pad="$(stream "$work/supracan-idle.out" | tail -1 | awk '{print $NF}')"
+	lg_none="$(stream "$work/supracan-nopad.out" | tail -1 | awk '{print $NF}')"
+	check "supracan: lag frames are counted" "${lg_pad:-?} of 120 reading the pads, ${lg_none:-?} of 120 reading nothing" \
+		sh -c "[ '${lg_pad:-x}' -le 10 ] && [ '${lg_none:-x}' = 120 ]"
+	# the lockout chip's ROM is asked for too: without it nothing runs
+	copy_folder "$work/supracan" supracan-nolock
+	rm -f "$work/supracan-nolock/umc6650.bin"
+	"$wbxrun" "$core" "$work/supracan-nolock" --frames 1 > "$work/supracan-nolock.run" 2>&1 || true
+	check "supracan: a missing firmware file is named, and nothing runs" "$(grep -o 'umc6650.bin.report.[a-z_]*' "$work/supracan-nolock.run" | head -1)" \
+		grep -q "Init failed.*report.file_problem.umc6650.bin.report.missing" "$work/supracan-nolock.run"
 fi
 # the TI-83: a program file goes over the link cable (patch 0008) a few
 # seconds after power-on; ON, then PRGM, ENTER, ENTER runs it, and it shows

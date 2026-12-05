@@ -339,6 +339,15 @@ void controls_of(ioport_list const &ports, std::vector<control> &buttons, std::v
 				bool const of_player = entry.group() >= IPG_PLAYER1 && entry.group() <= IPG_PLAYER10;
 				f.base = ascii_name(without_player(field.specific_name() ? field.specific_name() : entry.name()));
 				f.player = of_player ? field.player() + 1 : 0;
+				// MAME's start buttons are the console's ("1 Player Start"), but
+				// on a console whose pads carry them (the Super A'Can) each is
+				// on its player's pad: it is that player's Start, beside the
+				// player's other buttons
+				if (!field.specific_name() && type >= IPT_START1 && type <= IPT_START10)
+				{
+					f.player = int(type - IPT_START1) + 1;
+					f.base = "Start";
+				}
 				// MAME names a later player's analog kinds with the player at the
 				// end as well: "P2 AD Stick X 2"
 				std::string const tail = " " + std::to_string(f.player);

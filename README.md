@@ -1,13 +1,13 @@
 # chimera-core-mamehome
 
-Eight home systems of [MAME](https://github.com/mamedev/mame) as one
+Nine home systems of [MAME](https://github.com/mamedev/mame) as one
 [Chimera](https://github.com/ToolAssisted-run/chimera) core, running in
 miniBox's sandbox: the Atari 7800, the Intellivision, the Vectrex, the
 Odyssey 2 (and Videopac), the Channel F, the Amstrad CPC (with the CPC+ and
-the GX4000), the TI-83 and the BBC Micro.
+the GX4000), the TI-83, the BBC Micro and the Funtech Super A'Can.
 
 MAME is not forked: `extern/mame` is upstream at a pinned commit, built with
-MAME's own build system for ten driver files (`waterbox/drivers.txt`),
+MAME's own build system for eleven driver files (`waterbox/drivers.txt`),
 with a few small patches in `patches/`. Of that build only the libraries are
 used. MAME's own frontend and its SDL layer are replaced by `waterbox/`: no
 menus, no Lua, no threads, no host clock, no files written. A Chimera frame
@@ -29,6 +29,7 @@ and the movie records it.
 | Amstrad CPC | `cpc464`, `cpc664`, `cpc6128` and its French, Swedish and Spanish models, `cpc464p`, `cpc6128p`, `gx4000` |
 | TI-83 | `ti83` (OS 1.08 by default; the BIOS setting chooses another) |
 | BBC Micro | `bbca` (Model A), `bbcb` (Model B), `bbcbp` and `bbcbp128` (B+ 64K and 128K), `bbcm` (Master 128) |
+| Super A'Can | `supracan` |
 
 ## What a project needs
 
@@ -42,11 +43,18 @@ and the movie records it.
   cable three seconds after power-on, as TI's link software does, and again
   until the calculator takes it, so the movie only has to switch the
   calculator on (ON) and run the program (PRGM, ENTER, ENTER).
+  For the Super A'Can, a cartridge (`.bin`), dumped as MAME's software
+  list has it (each 16-bit word with its low byte first). Super Light Saga
+  is two chips: join them into one file, the 2 MB chip (16007.0) first and
+  the 1 MB chip (08007.1) after it.
 - **Firmware**: the machine's own ROMs, with the contents MAME expects. The
   Firmware page asks for the ones the chosen machine needs, and the core
   checks each before the machine is built. The GX4000, the CPC464+ and the
   CPC6128+ need none. The Odyssey 2's character ROM (`charset_i8244.bin`) is
-  a chip's own ROM that MAME keeps as a file: it is asked for too.
+  a chip's own ROM that MAME keeps as a file: it is asked for too, and so
+  is the Super A'Can's lockout chip ROM (`umc6650.bin`, 16 bytes) beside
+  its three internal ROMs (`internal_68k.bin`, `internal_6502_1.bin`,
+  `internal_6502_2.bin`).
 - **Save data** (optional): the files Export Save Data wrote.
 
 The package carries no ROM.
@@ -104,6 +112,13 @@ the machine: a movie needs the same values.
 - The BBC Micro has not been run with its ROMs: the machines build and their
   controls, discs, tapes and firmware are declared, but no BBC Micro game has
   been tried.
+- The Super A'Can has been run with its ROMs on a test cartridge only; no
+  game has been tried. MAME marks its sound and graphics as imperfect, and
+  its software list marks 8 of the 12 games as partly working and 4 as not
+  working (Formosa Duel, Speedy Dragon, Super Taiwanese Baseball League,
+  Rebel Star). A cartridge's battery-backed save memory is not there: MAME
+  gives it only to a game loaded from its software list, which the core
+  does not read, so a game that saves cannot keep its save.
 
 ## Using it in Chimera
 

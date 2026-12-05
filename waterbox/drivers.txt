@@ -11,3 +11,4 @@ ti/ti85.cpp
 acorn/bbcb.cpp
 acorn/bbcbp.cpp
 acorn/bbcm.cpp
+umc/supracan.cpp
