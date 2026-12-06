@@ -53,6 +53,8 @@
 		"report.wrong_size": "trovato, ma è di %1 byte e MAME si aspetta %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Con quale delle versioni del BIOS della macchina parte. Il predefinito è quello di MAME. Un filmato ha bisogno della stessa per riprodursi.",
+		"setting.cartsave": "Memoria di salvataggio della cartuccia",
+		"setting.cartsave.about": "La memoria tamponata a batteria in cui una cartuccia salva la partita. From MAME's list: la dimensione che la lista software di MAME dà al gioco, trovato tramite lo SHA-1 del file, e nessuna per un gioco che la lista non conosce. 32 KB ne dà tanta a qualsiasi cartuccia, e None nessuna. La macchina la legge, quindi un filmato ha bisogno dello stesso valore per essere riprodotto.",
 		"setting.machine": "Macchina",
 		"setting.machine.about": "Quale macchina è questo progetto, col nome che le dà MAME. La scelta viene salvata nel progetto e registrata nel filmato. %1.",
 		"setting.switch": "%1",

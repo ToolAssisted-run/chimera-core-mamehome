@@ -1,0 +1,48 @@
+--- a/src/emu/diimage.cpp
++++ b/src/emu/diimage.cpp
+@@ -553,10 +553,23 @@ u32 device_image_interface::crc()
+ //  image name.
+ //-------------------------------------------------
+ 
++#if defined(CHIMERA_CORE)
++// chimera: a cartridge's battery-backed memory is the frontend's save data,
++// like an NVRAM device's. The frontend fills it from the save data file the
++// project gives (or, with none, with the fill byte or the default contents),
++// and keeps where it is, so Export Save Data hands out what the machine has
++// in it now. Nothing is read from or written to MAME's nvram folder.
++void chimera_battery_load(device_image_interface &image, void *buffer, int length, int fill, const void *def_buffer);
++#endif
++
+ void device_image_interface::battery_load(void *buffer, int length, int fill)
+ {
+ 	if (!buffer || (length <= 0))
+ 		throw emu_fatalerror("device_image_interface::battery_load: Must specify sensical buffer/length");
++#if defined(CHIMERA_CORE)
++	chimera_battery_load(*this, buffer, length, fill, nullptr);
++	return;
++#endif
+ 
+ 	std::string const fname = std::string(device().machine().system().name).append(PATH_SEPARATOR).append(m_basename_noext).append(".nv");
+ 
+@@ -575,6 +588,10 @@ void device_image_interface::battery_load(void *buffer, int length, const void *
+ {
+ 	if (!buffer || (length <= 0))
+ 		throw emu_fatalerror("device_image_interface::battery_load: Must specify sensical buffer/length");
++#if defined(CHIMERA_CORE)
++	chimera_battery_load(*this, buffer, length, -1, def_buffer);
++	return;
++#endif
+ 
+ 	std::string const fname = std::string(device().machine().system().name).append(PATH_SEPARATOR).append(m_basename_noext).append(".nv");
+ 
+@@ -603,6 +620,10 @@ void device_image_interface::battery_save(const void *buffer, int length)
+ 	if (!buffer || (length <= 0))
+ 		throw emu_fatalerror("device_image_interface::battery_save: Must specify sensical buffer/length");
+ 
++#if defined(CHIMERA_CORE)
++	// chimera: the frontend hands the memory out (Export Save Data)
++	return;
++#endif
+ 	if (!device().machine().options().nvram_save())
+ 		return;
+ 

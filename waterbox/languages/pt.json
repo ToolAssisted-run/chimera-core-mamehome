@@ -53,6 +53,8 @@
 		"report.wrong_size": "encontrado, mas tem %1 bytes e o MAME espera %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Com qual das versões de BIOS da máquina ela começa. O padrão é o do MAME. Um filme precisa da mesma para tocar.",
+		"setting.cartsave": "Memória de gravação do cartucho",
+		"setting.cartsave.about": "A memória mantida por bateria em que um cartucho grava o jogo. From MAME's list: o tamanho que a lista de software do MAME dá ao jogo, encontrado pelo SHA-1 do arquivo, e nenhuma para um jogo que a lista não conhece. 32 KB dá essa quantidade a qualquer cartucho, e None não dá nenhuma. A máquina a lê, então um filme precisa do mesmo valor para ser reproduzido.",
 		"setting.machine": "Máquina",
 		"setting.machine.about": "Qual máquina é este projeto, pelo nome que o MAME lhe dá. A escolha é guardada no projeto e registrada no filme. %1.",
 		"setting.switch": "%1",

@@ -53,6 +53,8 @@
 		"report.wrong_size": "funnet, men den er %1 byte, og MAME forventer %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Hvilken av maskinens BIOS-versjoner den starter med. Standarden er MAMEs. En filmfil trenger den samme for å spilles av.",
+		"setting.cartsave": "Lagringsminne på kassetten",
+		"setting.cartsave.about": "Det batteridrevne minnet en kassett lagrer spillet i. From MAME's list: størrelsen MAMEs programvareliste gir spillet, funnet ut fra filens SHA-1, og ingen for et spill listen ikke kjenner. 32 KB gir enhver kassett så mye, og None gir ingen. Maskinen leser det, så en film trenger samme verdi for å spilles av.",
 		"setting.machine": "Maskin",
 		"setting.machine.about": "Hvilken maskin dette prosjektet er, etter MAMEs navn for den. Valget lagres i prosjektet og tas opp i filmfilen. %1.",
 		"setting.switch": "%1",

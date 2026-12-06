@@ -5,6 +5,7 @@
 /*
 !/hash/
 /hash/intv.hsi
+/hash/supracan.xml
 !/android-project/
 !/artwork/
 !/bgfx/

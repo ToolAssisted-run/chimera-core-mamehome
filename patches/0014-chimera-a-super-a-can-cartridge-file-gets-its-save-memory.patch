@@ -1,0 +1,29 @@
+--- a/src/devices/bus/supracan/slot.cpp
++++ b/src/devices/bus/supracan/slot.cpp
+@@ -4,6 +4,13 @@
+ #include "emu.h"
+ #include "slot.h"
+ 
++#if defined(CHIMERA_CORE)
++// chimera: the size of the battery-backed memory of a cartridge loaded from a
++// file, which only a software list entry declares: the frontend finds the
++// file in its copy of MAME's list (or the project says), 0 for none
++u32 chimera_cart_nvram(const char *list, const u8 *data, size_t length);
++#endif
++
+ 
+ DEFINE_DEVICE_TYPE(SUPERACAN_CART_SLOT, superacan_cart_slot_device, "superacan_cart_slot", "Super A'Can Cartridge Slot")
+ 
+@@ -89,6 +96,12 @@ std::pair<std::error_condition, std::string> superacan_cart_slot_device::call_lo
+ 		const u32 cnt = fread(rombase, len);
+ 		if (cnt != len)
+ 			return std::make_pair(std::errc::io_error, "Error reading cartridge file");
++#if defined(CHIMERA_CORE)
++		// the cartridge's save memory, where the software list has one: rom.cpp
++		// takes the "nvram" region beside "rom" for it, as from the list
++		if (const u32 nvram = chimera_cart_nvram("supracan", reinterpret_cast<const u8 *>(rombase), len))
++			machine().memory().region_alloc(subtag("nvram"), nvram, 1, ENDIANNESS_BIG);
++#endif
+ 	}
+ 
+ 	return std::make_pair(m_cart->load(), std::string());

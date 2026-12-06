@@ -53,6 +53,8 @@
 		"report.wrong_size": "found, but it is %1 bytes and MAME expects %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Which of the machine's BIOS versions it starts with. The default is MAME's. A movie needs the same one to play back.",
+		"setting.cartsave": "Cartridge save memory",
+		"setting.cartsave.about": "The battery-backed memory a cartridge saves the game in. From MAME's list: the size MAME's software list gives the game, found by the file's SHA-1, and none for a game the list does not know. 32 KB gives any cartridge that much, and None gives none. The machine reads it, so a movie needs the same value to play back.",
 		"setting.machine": "Machine",
 		"setting.machine.about": "Which machine this project is, by MAME's name for it. The choice is saved in the project and recorded in the movie. %1.",
 		"setting.switch": "%1",

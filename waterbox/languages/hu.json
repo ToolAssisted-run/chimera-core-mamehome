@@ -53,6 +53,8 @@
 		"report.wrong_size": "megvan, de %1 bájt, a MAME pedig %2 bájtot vár",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Melyik BIOS-verziójával indul a gép. Az alapérték a MAME-é. Egy felvétel visszajátszásához ugyanez kell.",
+		"setting.cartsave": "Kazetta mentési memóriája",
+		"setting.cartsave.about": "Az elemmel táplált memória, amelybe a kazetta a játékot menti. From MAME's list: az a méret, amelyet a MAME szoftverlistája ad a játéknak, a fájl SHA-1 értéke alapján megtalálva, és semmi olyan játéknál, amelyet a lista nem ismer. A 32 KB ennyit ad bármely kazettának, a None semmit. A gép olvassa, ezért egy filmnek ugyanaz az érték kell a lejátszáshoz.",
 		"setting.machine": "Gép",
 		"setting.machine.about": "Melyik gép ez a projekt, a MAME nevén. A választás a projektben mentődik, és a felvételbe kerül. %1.",
 		"setting.switch": "%1",

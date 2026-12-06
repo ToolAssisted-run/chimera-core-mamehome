@@ -53,6 +53,8 @@
 		"report.wrong_size": "trobat, però fa %1 bytes i MAME n'espera %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Amb quina de les versions de BIOS de la màquina s'inicia. El valor per defecte és el de MAME. Una pel·lícula necessita la mateixa per reproduir-se.",
+		"setting.cartsave": "Memòria de desament del cartutx",
+		"setting.cartsave.about": "La memòria amb bateria on un cartutx desa la partida. From MAME's list: la mida que la llista de programari de MAME dona al joc, trobat pel SHA-1 del fitxer, i cap per a un joc que la llista no coneix. 32 KB dona aquesta quantitat a qualsevol cartutx, i None no en dona cap. La màquina la llegeix, així que una pel·lícula necessita el mateix valor per reproduir-se.",
 		"setting.machine": "Màquina",
 		"setting.machine.about": "Quina màquina és aquest projecte, pel nom que li dona MAME. L'elecció es desa al projecte i es registra a la pel·lícula. %1.",
 		"setting.switch": "%1",

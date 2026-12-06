@@ -44,6 +44,7 @@
 #include "ioprocs.h"
 #include "ioprocsvec.h"
 #include "sound.h"
+#include "hashing.h"
 #include "video.h"
 #include "ui/uimain.h"
 #include "osdepend.h"
@@ -83,6 +84,9 @@ std::map<std::string, std::string> s_switches;
 std::vector<std::string> s_media;
 // a TI calculator's variable files: sent over its link cable (patch 0008)
 std::vector<std::pair<std::string, std::vector<uint8_t>>> s_link_files;
+// the project's Cartridge Save Memory setting: "" (as MAME's software list
+// says), or one of the setting's other choices
+std::string s_cart_save;
 
 // MAME's default BIOS, except for a machine the core starts with another:
 // the TI-83 with OS 1.08, the newest whose ROM BizHawk users have (MAME's is
@@ -732,6 +736,10 @@ void apply_switches(running_machine &machine)
 std::map<std::string, std::vector<uint8_t>> s_saves_in;
 struct save_file { std::string name; std::vector<uint8_t> bytes; };
 std::vector<save_file> s_saves_out;
+// a cartridge's battery-backed memory (patch 0013): where it is, while the
+// machine runs, and the save data file it is
+struct battery { std::string name; uint8_t *bytes; int length; };
+std::vector<battery> s_batteries;
 
 std::string save_name(device_t const &device)
 {
@@ -746,6 +754,12 @@ void load_saves(running_machine &machine)
 {
 	std::set<std::string> used;
 	std::string have;
+	// a cartridge's memory took its file when the cartridge was loaded
+	for (battery const &b : s_batteries)
+	{
+		have += (have.empty() ? "" : ", ") + b.name;
+		if (s_saves_in.count(b.name)) used.insert(b.name);
+	}
 	for (device_nvram_interface &nvram : nvram_interface_enumerator(machine.root_device()))
 	{
 		std::string const name = save_name(nvram.device());
@@ -790,6 +804,9 @@ public:
 	void init(running_machine &machine) override
 	{
 		m_machine = &machine;
+		// before any device starts: the cartridge memory of a machine built
+		// before this one is gone with it
+		s_batteries.clear();
 		m_target = machine.render().target_alloc();
 		// A machine with one screen is drawn as that screen's own pixels: its
 		// "Pixel Aspect" view. The "Standard" view beside it carries the shape
@@ -1064,6 +1081,59 @@ const char *chimera_hash_file(const char *sysname)
 	return nullptr;
 }
 
+// A cartridge's battery-backed memory (patch 0013): the project's save data
+// file of that name, else the fill byte or the default contents, as MAME
+// gives them when its nvram folder has no file. Named by the cartridge slot,
+// as an NVRAM device is by its device ("cartslot.nv"), not by the game, so a
+// save goes with any copy of the game.
+void chimera_battery_load(device_image_interface &image, void *buffer, int length, int fill, const void *def_buffer)
+{
+	std::string const name = save_name(image.device());
+	auto *const bytes = static_cast<uint8_t *>(buffer);
+	auto const given = s_saves_in.find(name);
+	int const got = given == s_saves_in.end() ? 0 : int(std::min<size_t>(given->second.size(), size_t(length)));
+	if (got) std::memcpy(bytes, given->second.data(), got);
+	if (fill >= 0)
+		std::memset(bytes + got, fill, length - got);
+	else if (!got && def_buffer)
+		std::memcpy(bytes, def_buffer, length);
+	s_batteries.erase(std::remove_if(s_batteries.begin(), s_batteries.end(), [&name] (battery const &b) { return b.name == name; }),
+		s_batteries.end());
+	s_batteries.push_back({ name, bytes, length });
+}
+
+// MAME's software lists' save memory, for a cartridge loaded from a file
+// (patch 0014): every list entry with an "nvram" data area, with the SHA-1 of
+// each of its ROM chips and where it sits. A file is the entry when it is as
+// long as the entry's ROM and each chip is in it at its place (so Super Light
+// Saga's two chips joined into one file are that game). Written by
+// build-core.sh from MAME's hash folder.
+#include "cart-nvram.inc"
+u32 chimera_cart_nvram(const char *list, const u8 *data, size_t length)
+{
+	if (s_cart_save == "None") return 0;
+	if (s_cart_save == "32 KB") return 0x8000;
+	std::map<std::pair<uint32_t, uint32_t>, std::string> sha1s;   // (offset, size): the file's SHA-1 there
+	auto const sha1_at = [&] (uint32_t offset, uint32_t size) -> std::string const & {
+		auto const at = sha1s.find({ offset, size });
+		if (at != sha1s.end()) return at->second;
+		util::sha1_creator c;
+		c.append(data + offset, size);
+		return sha1s[{ offset, size }] = c.finish().as_string();
+	};
+	for (auto const *p = kCartParts; p->list;)
+	{
+		auto const *end = p;
+		bool match = true;
+		for (; end->list && !std::strcmp(end->list, p->list) && !std::strcmp(end->software, p->software); end++)
+			match = match && !std::strcmp(end->list, list) && length == end->rom_size
+				&& end->offset + end->size <= length && sha1_at(end->offset, end->size) == end->sha1;
+		if (match) return p->nvram_size;
+		p = end;
+	}
+	return 0;
+}
+
 // called by MAME at every read of a port (patch 0005)
 void chimera_port_read(ioport_port &port)
 {
@@ -1109,6 +1179,7 @@ extern "C" int mame_set_game(const char *name)
 
 extern "C" void mame_set_option(const char *name, const char *value) { s_options[name] = value; }
 extern "C" void mame_set_switch(const char *name, const char *value) { s_switches[name] = value; }
+extern "C" void mame_set_cart_save(const char *value) { s_cart_save = value ? value : ""; }
 extern "C" void mame_add_media(const char *file) { s_media.emplace_back(file); }
 
 // ---- the database --------------------------------------------------------
@@ -1721,6 +1792,9 @@ extern "C" int mame_save_count(void)
 		if (nvram.nvram_save(file) && !f.bytes.empty())
 			s_saves_out.push_back(std::move(f));
 	}
+	// each cartridge's battery-backed memory as it is now (patch 0013)
+	for (battery const &b : s_batteries)
+		s_saves_out.push_back({ b.name, std::vector<uint8_t>(b.bytes, b.bytes + b.length) });
 	// and every disk the machine wrote to, in a drive or taken out, by the name
 	// of its file, as an Extended DSK file (patch 0012): taken back as a game
 	// file of a new project, it is the disk as the machine left it. Only a

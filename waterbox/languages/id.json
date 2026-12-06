@@ -50,6 +50,8 @@
 		"report.wrong_size": "ditemukan, tetapi ukurannya %1 byte dan MAME mengharapkan %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Versi BIOS mesin yang mana yang dimulai. Bawaannya adalah milik MAME. Rekaman membutuhkan versi yang sama untuk dapat diputar ulang.",
+		"setting.cartsave": "Memori simpan kartrid",
+		"setting.cartsave.about": "Memori berbaterai tempat kartrid menyimpan permainan. From MAME's list: ukuran yang diberikan daftar perangkat lunak MAME untuk game itu, ditemukan lewat SHA-1 berkasnya, dan tidak ada untuk game yang tidak dikenal daftar itu. 32 KB memberi sebanyak itu untuk kartrid apa pun, dan None tidak memberi sama sekali. Mesin membacanya, jadi sebuah film memerlukan nilai yang sama untuk diputar ulang.",
 		"setting.machine": "Mesin",
 		"setting.machine.about": "Mesin mana proyek ini, menurut nama MAME. Pilihan disimpan dalam proyek dan dicatat dalam rekaman. %1.",
 		"setting.switch": "%1",

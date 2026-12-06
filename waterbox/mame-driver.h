@@ -18,6 +18,9 @@ void mame_set_option(const char *name, const char *value);
 // configuration switch by the name the driver gives it, and the name of the
 // position to put it in.
 void mame_set_switch(const char *name, const char *value);
+// the Cartridge Save Memory setting's choice (a Super A'Can cartridge's
+// battery-backed memory); not called, or "": as MAME's software list says
+void mame_set_cart_save(const char *value);
 
 // A file of the game, before mame_init: it goes into the first of the
 // machine's media devices that takes its extension.

@@ -109,6 +109,11 @@ Chimera built with its window (`<chimera>/build/meson-linux/source/ui/test-packa
 - A machine whose RAM is in a driver's own arrays (the Intellivision) has no
   memory share: the arrays registered for MAME's savestates are memory
   domains, the sound streams' buffers left out.
+- A Super A'Can cartridge file gets save memory only through the core's
+  copy of MAME's `supracan.xml` (patch 0014, `cart-nvram.inc`, written by
+  build-core.sh), and a cartridge's battery memory is save data through the
+  frontend (patch 0013): MAME would read and write it in its nvram folder,
+  and only when the machine stops.
 - An Intellivision `.bin` cartridge is laid out by MAME's `intv.hsi`, which
   the core carries as text (patch 0007): the sandbox has no hash folder.
 - On a GX4000 nothing sets up the video chip at power-on: a cartridge that

@@ -384,6 +384,72 @@ if [ -f "$work/supracan/test.bin" ]; then
 	check "supracan: a missing firmware file is named, and nothing runs" "$(grep -o 'umc6650.bin.report.[a-z_]*' "$work/supracan-nolock.run" | head -1)" \
 		grep -q "Init failed.*report.file_problem.umc6650.bin.report.missing" "$work/supracan-nolock.run"
 fi
+# the Super A'Can cartridge's save memory (patches 0013 and 0014): the test
+# cartridge reads its bytes 0 and 1 at power-on into bytes 12 and 14 of its
+# memory, then writes byte 1 plus one and &5A to byte 0. Export Save Data
+# hands the memory out as cartslot.nv; given back as save data, the machine
+# powers on with it.
+if [ -f "$work/supracan/test.bin" ]; then
+	# sv_run <folder> <setting> <name> [savedata file]: a run, its memory and its export kept
+	sv_run() {
+		copy_folder "$work/supracan" "$1" "{\"machine\":\"supracan\",\"cartsave\":\"$2\"}"
+		if [ -n "${4:-}" ]; then
+			cp "$4" "$work/$1/cartslot.nv"
+			printf '{"game":["test.bin"],"savedata":["cartslot.nv"]}' > "$work/$1/slots"
+		fi
+		mkdir -p "$work/$3.save"
+		prog_run "$work/$1" ACNT "$3" 120 --savedata-out "$work/$3.save"
+	}
+	# sv_byte <file> <offset>: one byte of a file, as a number ("-" for none)
+	sv_byte() { python3 -c "import sys; d = open(sys.argv[1], 'rb').read(); print(d[int(sys.argv[2])] if len(d) > int(sys.argv[2]) else '-')" "$1" "$2" 2> /dev/null || echo -; }
+	sv_run supracan-sv1 "32 KB" sv1
+	sv_run supracan-sv2 "32 KB" sv2 "$work/sv1.save/cartslot.nv"
+	sv_run supracan-svlist "From MAME's list" svlist
+	sv_run supracan-svnone None svnone
+	s1="$(ls "$work/sv1.save" | tr '\n' ' ')"
+	check "supracan: Export Save Data hands out the cartridge's save memory, as the machine left it" \
+		"$s1$(wc -c < "$work/sv1.save/cartslot.nv" 2> /dev/null) bytes; byte 0 $(sv_byte "$work/sv1.save/cartslot.nv" 0), byte 1 $(sv_byte "$work/sv1.save/cartslot.nv" 1)" \
+		sh -c "[ '$s1' = 'cartslot.nv ' ] && [ \$(wc -c < '$work/sv1.save/cartslot.nv') = 32768 ] && [ '$(sv_byte "$work/sv1.save/cartslot.nv" 0)' = 90 ] && [ '$(sv_byte "$work/sv1.save/cartslot.nv" 1)' = 0 ] && [ '$(sv_byte "$work/sv1.save/cartslot.nv" 2)' = 255 ]"
+	check "supracan: given back as save data, the machine powers on with it" \
+		"power-on bytes $(byte "$work/sv2.ram" 12) $(byte "$work/sv2.ram" 14) (without: $(byte "$work/sv1.ram" 12) $(byte "$work/sv1.ram" 14)); exported byte 1 $(sv_byte "$work/sv2.save/cartslot.nv" 1)" \
+		sh -c "[ '$(byte "$work/sv2.ram" 12)' = 90 ] && [ '$(byte "$work/sv2.ram" 14)' = 0 ] && [ '$(byte "$work/sv1.ram" 12)' = 255 ] && [ '$(byte "$work/sv1.ram" 14)' = 255 ] && [ '$(sv_byte "$work/sv2.save/cartslot.nv" 1)' = 1 ]"
+	check "supracan: a cartridge MAME's list does not know, and the setting None, have no save memory" \
+		"list: '$(ls "$work/svlist.save" | tr '\n' ' ')' byte 0 $(byte "$work/svlist.ram" 12); None: '$(ls "$work/svnone.save" | tr '\n' ' ')'" \
+		sh -c "[ -z \"\$(ls '$work/svlist.save')\" ] && [ -z \"\$(ls '$work/svnone.save')\" ] && [ '$(byte "$work/svlist.ram" 12)' = 255 ] && [ '$(byte "$work/svlist.ram" 2)' != '' ]"
+	# a save for a machine that keeps none is refused, naming it
+	copy_folder "$work/supracan" supracan-svrefuse
+	cp "$work/sv1.save/cartslot.nv" "$work/supracan-svrefuse/"
+	printf '{"game":["test.bin"],"savedata":["cartslot.nv"]}' > "$work/supracan-svrefuse/slots"
+	"$wbxrun" "$core" "$work/supracan-svrefuse" --frames 1 > "$work/supracan-svrefuse.run" 2>&1 || true
+	check "supracan: a save given to a cartridge with no save memory is refused" "" \
+		grep -q "Init failed.*error.save_not_kept_none.cartslot.nv" "$work/supracan-svrefuse.run"
+	# the save memory is machine state: the reference, the sandbox and savestates agree
+	machine_tests supracan-save "$work/supracan-sv2" 600
+	# through Chimera's engine: a project with the setting, Export Save Data at
+	# its end; then a project that starts from that save
+	if [ -x "$run" ] && [ -f "$pkg" ]; then
+		fw=""
+		for f in internal_68k.bin internal_6502_1.bin internal_6502_2.bin umc6650.bin; do fw="$fw --firmware $f=$work/supracan/$f"; done
+		mkdir -p "$work/sv-engine" "$work/sv-engine.out" "$work/sv-engine2.out"
+		cp "$work/supracan/test.bin" "$work/sv-engine/"
+		python3 "$root/tests/make-project.py" "$pkg" "$work/sv-engine/a.chimeraProject" 120 machine=supracan "cartsave=32 KB" \
+			-- "game=$work/sv-engine/test.bin" > "$work/sv-engine.log" 2>&1 || true
+		# shellcheck disable=SC2086
+		"$run" --project "$work/sv-engine/a.chimeraProject" "$pkg" --files "$work/sv-engine" $fw \
+			--export-savedata "$work/sv-engine.out" >> "$work/sv-engine.log" 2>&1 || true
+		cp "$work/sv-engine.out/cartslot.nv" "$work/sv-engine/" 2> /dev/null || true
+		python3 "$root/tests/make-project.py" "$pkg" "$work/sv-engine/b.chimeraProject" 120 machine=supracan "cartsave=32 KB" \
+			-- "game=$work/sv-engine/test.bin" "savedata=$work/sv-engine/cartslot.nv" >> "$work/sv-engine.log" 2>&1 || true
+		# shellcheck disable=SC2086
+		"$run" --project "$work/sv-engine/b.chimeraProject" "$pkg" --files "$work/sv-engine" $fw \
+			--export-savedata "$work/sv-engine2.out" >> "$work/sv-engine.log" 2>&1 || true
+		check "supracan: Chimera's engine exports the save memory, and a project starts from it" \
+			"$(ls "$work/sv-engine.out" | tr '\n' ' ')byte 1 $(sv_byte "$work/sv-engine.out/cartslot.nv" 1), then $(sv_byte "$work/sv-engine2.out/cartslot.nv" 1)" \
+			sh -c "cmp -s '$work/sv-engine.out/cartslot.nv' '$work/sv1.save/cartslot.nv' && cmp -s '$work/sv-engine2.out/cartslot.nv' '$work/sv2.save/cartslot.nv' && [ '$(sv_byte "$work/sv-engine.out/cartslot.nv" 0)' = 90 ] && [ '$(sv_byte "$work/sv-engine.out/cartslot.nv" 1)' = 0 ] && [ '$(sv_byte "$work/sv-engine2.out/cartslot.nv" 1)' = 1 ]"
+	else
+		report SKIP "supracan: Chimera's engine exports the save memory, and a project starts from it" "no chimera-run or package"
+	fi
+fi
 # the TI-83: a program file goes over the link cable (patch 0008) a few
 # seconds after power-on; ON, then PRGM, ENTER, ENTER runs it, and it shows
 # 4242. Beside it the same keys with no file, which find no program.

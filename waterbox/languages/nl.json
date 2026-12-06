@@ -53,6 +53,8 @@
 		"report.wrong_size": "gevonden, maar het is %1 bytes en MAME verwacht %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Met welke BIOS-versie van de machine hij start. De standaard is die van MAME. Een movie heeft dezelfde nodig om af te spelen.",
+		"setting.cartsave": "Opslaggeheugen van de cartridge",
+		"setting.cartsave.about": "Het door een batterij gevoede geheugen waarin een cartridge het spel opslaat. From MAME's list: de grootte die de softwarelijst van MAME het spel geeft, gevonden aan de hand van de SHA-1 van het bestand, en geen voor een spel dat de lijst niet kent. 32 KB geeft elke cartridge zoveel, en None geeft er geen. De machine leest het, dus een film heeft dezelfde waarde nodig om af te spelen.",
 		"setting.machine": "Machine",
 		"setting.machine.about": "Welke machine dit project is, met de naam die MAME eraan geeft. De keuze wordt in het project bewaard en in de movie vastgelegd. %1.",
 		"setting.switch": "%1",

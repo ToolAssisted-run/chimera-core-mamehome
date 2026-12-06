@@ -56,6 +56,8 @@
 		"report.wrong_size": "găsit, dar are %1 octeți, iar MAME așteaptă %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Cu care dintre versiunile BIOS ale mașinii pornește. Implicit este cea a MAME. O înregistrare are nevoie de aceeași ca să se redea.",
+		"setting.cartsave": "Memoria de salvare a cartușului",
+		"setting.cartsave.about": "Memoria susținută de baterie în care un cartuș salvează jocul. From MAME's list: dimensiunea pe care lista de software a MAME o dă jocului, găsit după SHA-1 al fișierului, și niciuna pentru un joc pe care lista nu îl cunoaște. 32 KB dă atât oricărui cartuș, iar None nu dă niciuna. Mașina o citește, deci un film are nevoie de aceeași valoare pentru a fi redat.",
 		"setting.machine": "Mașina",
 		"setting.machine.about": "Ce mașină este acest proiect, după numele ei la MAME. Alegerea este salvată în proiect și notată în înregistrare. %1.",
 		"setting.switch": "%1",

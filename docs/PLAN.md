@@ -337,11 +337,7 @@ Dragon, Super Taiwanese Baseball League, Rebel Star).
   words (a word's low byte first, as the software list's dumps are). Super
   Light Saga is two chips; the software list puts the 1 MB chip right
   after the 2 MB one, so one file of the two joined is the same cartridge.
-- **Not done**: a cartridge's battery-backed save memory. MAME gives a
-  cartridge its save memory only when it comes from the software list,
-  whose entry says its size; a cartridge from a file has none (reads give
-  &FF), so a game that saves cannot. Carrying the software list's sizes,
-  as patch 0007 carries the Intellivision's list, would fix it.
+- **Save memory**: see the next section (it was left out at first).
 
 ### The test cartridge
 
@@ -377,3 +373,69 @@ The test script: 30 passed, 0 failed, 9 skipped (the other machines'
 local folders, absent here), Chimera's package checks among them.
 
 No Super A'Can game has been run.
+
+## Super A'Can save memory (2026-12-06, chimera#640, owner-decided)
+
+The owner decided on 2026-12-06 that the Super A'Can's cartridge save
+memory goes in now, from MAME's list of each game's size, as the core
+carries the Intellivision's list.
+
+MAME gives a Super A'Can cartridge its battery-backed memory only when the
+cartridge comes from its software list, whose entry says the size; a
+cartridge from a file had none, its reads gave &FF and its writes went
+nowhere. Six games of the list have it, all 32 KB: The Son of Evil,
+Super Taiwanese Baseball League, Super Light Saga, Monopoly, Gambling Lord,
+and Rebel Star.
+
+- **The list**: `mame-sparse.txt` now checks out `hash/supracan.xml`, and
+  build-core.sh writes `cart-nvram.inc` from it: each entry with an "nvram"
+  data area, with the SHA-1 and place of each ROM chip. A list the sparse
+  file names that is not checked out stops the build. `checkout-mame.sh`
+  now applies the sparse file again to a checkout already at the pinned
+  commit, so an older checkout gets the new file.
+- **Patch 0014** (bus/supracan/slot.cpp): a cartridge from a file asks the
+  frontend for its save memory's size and, if it has one, gets an "nvram"
+  region beside its "rom" region, which MAME's cartridge code then uses as
+  it does a software list's. The frontend gives the size of the list entry
+  whose chips are all in the file at their places and whose ROM is as long
+  as the file (so Super Light Saga's chips joined are that game).
+- **The setting** Cartridge Save Memory (Super A'Can only): From MAME's list
+  (the default), 32 KB, None. 32 KB is for a game the list does not know
+  (a translation or a homebrew changes the SHA-1), and it is how the test
+  cartridge gets save memory. The setting was my choice, not the owner's.
+- **Patch 0013** (emu/diimage.cpp): a cartridge's battery memory is the
+  frontend's save data, as an NVRAM device's already was. MAME read it from
+  its nvram folder when the cartridge was loaded and wrote it back only when
+  the machine stopped; now the frontend fills it from the project's save
+  data file of the cartridge slot's name (`cartslot.nv`) and Export Save
+  Data hands out what the memory holds at that moment. A save for a machine
+  with no such memory is refused as before. The Atari 7800's cartridges
+  with battery memory go through the same code and get the same handling.
+
+Measured with the test cartridge, whose program now reads its save
+memory's bytes 0 and 1 at power-on and then writes byte 1 plus one and &5A
+to byte 0:
+
+- With the setting at 32 KB, Export Save Data hands out `cartslot.nv`,
+  32768 bytes: byte 0 &5A, byte 1 &00 (&FF plus one), the rest &FF.
+- Given back as save data, the machine powers on with it (the program
+  reads &5A and &00, against &FF and &FF without it), and its next export
+  has byte 1 &01.
+- The test cartridge with the setting at its default (MAME's list does not
+  know it) and with None: no save memory (reads &FF) and nothing exported.
+  A save given to it is refused, naming `cartslot.nv`.
+- With the save memory, the sandbox gives the reference's digests every 50
+  frames, and a state saved and loaded every frame, or moved to a new
+  sandbox, changes nothing.
+- Through Chimera's engine (chimera-run, projects with the setting): the
+  export is the same bytes, and a project that takes it as save data
+  exports byte 1 &01.
+- A planted fault (the core ignoring the save data file it is given) failed
+  two of these tests: the power-on bytes and the engine's round trip.
+- Chimera's package checks first failed: the setting's two texts were in
+  English only. They are now in each of the 25 other languages, translated
+  by me (an AI model), as the other texts were; no speaker has read them.
+- The test script: 40 passed, 0 failed, 9 skipped.
+
+Not tried: the finding by SHA-1 on a real game's file (there is none
+here), and the Atari 7800's battery cartridges with the new handling.

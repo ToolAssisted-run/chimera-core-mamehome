@@ -53,6 +53,8 @@
 		"report.wrong_size": "löytyi, mutta sen koko on %1 tavua ja MAME odottaa %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Mikä koneen BIOS-versioista se käynnistyy. Oletus on MAMEn. Tallenteen toistamiseen tarvitaan sama.",
+		"setting.cartsave": "Kasetin tallennusmuisti",
+		"setting.cartsave.about": "Paristovarmennettu muisti, johon kasetti tallentaa pelin. From MAME's list: koko, jonka MAMEn ohjelmistoluettelo antaa pelille tiedoston SHA-1:n perusteella, eikä mitään pelille, jota luettelo ei tunne. 32 KB antaa saman verran mille tahansa kasetille, ja None ei anna mitään. Kone lukee sen, joten elokuva tarvitsee saman arvon toistuakseen.",
 		"setting.machine": "Kone",
 		"setting.machine.about": "Mikä kone tämä projekti on MAMEn nimellä sille. Valinta tallennetaan projektiin ja kirjataan tallenteeseen. %1.",
 		"setting.switch": "%1",

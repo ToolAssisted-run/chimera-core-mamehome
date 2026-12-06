@@ -53,6 +53,8 @@
 		"report.wrong_size": "bulundu, ama %1 bayt ve MAME %2 bekliyor",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Makinenin hangi BIOS sürümüyle başlayacağı. Varsayılan MAME'in kendisidir. Bir filmin oynatılması için aynısı gerekir.",
+		"setting.cartsave": "Kartuş kayıt belleği",
+		"setting.cartsave.about": "Bir kartuşun oyunu kaydettiği pil destekli bellek. From MAME's list: MAME yazılım listesinin oyuna verdiği boyut; oyun, dosyanın SHA-1 değeriyle bulunur ve listenin tanımadığı bir oyun için bellek yoktur. 32 KB her kartuşa bu kadar verir, None hiç vermez. Makine bunu okur, bu yüzden bir filmin oynatılması için aynı değer gerekir.",
 		"setting.machine": "Makine",
 		"setting.machine.about": "Bu projenin hangi makine olduğu, MAME'in adıyla. Seçim projede kaydedilir ve filmde kaydedilir. %1.",
 		"setting.switch": "%1",

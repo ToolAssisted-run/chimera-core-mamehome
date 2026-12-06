@@ -97,6 +97,36 @@ print("\t{ nullptr, nullptr } };")
 PY
 if cmp -s "$obj/hash-files.inc" "$obj/hash-files.inc.new"; then rm -f "$obj/hash-files.inc.new"; else mv "$obj/hash-files.inc.new" "$obj/hash-files.inc"; fi
 
+# the save memory MAME's software lists give a cartridge (supracan.xml), for
+# one loaded from a file (patch 0014): each entry with an "nvram" data area,
+# a line for each chip of its ROM. A list mame-sparse.txt names that is not
+# checked out stops the build: the table would lose its games without a word.
+python3 - "$mame/hash" "$here/mame-sparse.txt" > "$obj/cart-nvram.inc.new" <<'PY'
+import os, sys, xml.etree.ElementTree as ET
+hashdir, sparse = sys.argv[1], sys.argv[2]
+lists = [l.strip()[len("/hash/"):] for l in open(sparse) if l.strip().startswith("/hash/") and l.strip().endswith(".xml")]
+print("// written by build-core.sh from MAME's software lists")
+print("static const struct { const char *list, *software; uint32_t rom_size, nvram_size, offset, size; const char *sha1; } kCartParts[] = {")
+for name in lists:
+    path = os.path.join(hashdir, name)
+    if not os.path.exists(path):
+        sys.exit("%s is not checked out: run waterbox/checkout-mame.sh" % path)
+    for sw in ET.parse(path).getroot().iter("software"):
+        for part in sw.iter("part"):
+            areas = {a.get("name"): a for a in part.iter("dataarea")}
+            if "nvram" not in areas or "rom" not in areas:
+                continue
+            nvram = int(areas["nvram"].get("size"), 0)
+            rom = areas["rom"]
+            for chip in rom.iter("rom"):
+                if chip.get("sha1") is None or chip.get("loadflag") not in (None, "load16_word_swap"):
+                    continue
+                print('\t{ "%s", "%s", 0x%x, 0x%x, 0x%x, 0x%x, "%s" },' % (name[:-4], sw.get("name"), int(rom.get("size"), 0),
+                      nvram, int(chip.get("offset", "0"), 0), int(chip.get("size"), 0), chip.get("sha1")))
+print("\t{ nullptr, nullptr, 0, 0, 0, 0, nullptr } };")
+PY
+if cmp -s "$obj/cart-nvram.inc" "$obj/cart-nvram.inc.new"; then rm -f "$obj/cart-nvram.inc.new"; else mv "$obj/cart-nvram.inc.new" "$obj/cart-nvram.inc"; fi
+
 objs=""
 # MAME's OSD interface pieces the emulator core calls (input sequences, the
 # network handler base, audio info) - the rest of MAME's OSD layer is not used

@@ -19,7 +19,7 @@ waterbox/checkout-mame.sh
 ```
 
 checks out the part of MAME this core builds (`waterbox/mame-sparse.txt`):
-everything except the software lists (one hash file, `intv.hsi`, is kept),
+everything except the software lists (`intv.hsi` and `supracan.xml` are kept),
 the desktop renderer, the artwork and the manual. `git submodule update
 --init extern/mame` gets the whole tree and works as well.
 

@@ -50,6 +50,8 @@
 		"report.wrong_size": "đã tìm thấy, nhưng kích thước là %1 byte và MAME cần %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Máy khởi động với phiên bản BIOS nào trong các phiên bản của nó. Mặc định là của MAME. Một bản ghi cần đúng phiên bản đó để phát lại.",
+		"setting.cartsave": "Bộ nhớ lưu của băng game",
+		"setting.cartsave.about": "Bộ nhớ có pin nuôi mà băng game dùng để lưu trò chơi. From MAME's list: dung lượng mà danh sách phần mềm của MAME cho trò chơi, tìm theo SHA-1 của tệp, và không có cho trò chơi mà danh sách không biết. 32 KB cho bất kỳ băng nào dung lượng đó, còn None thì không cho. Máy đọc nó, nên một phim cần cùng giá trị để phát lại.",
 		"setting.machine": "Máy",
 		"setting.machine.about": "Đây là máy nào của dự án, theo tên của MAME cho nó. Lựa chọn được lưu trong dự án và ghi vào bản ghi. %1.",
 		"setting.switch": "%1",

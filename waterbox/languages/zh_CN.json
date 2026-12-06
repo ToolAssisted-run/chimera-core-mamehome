@@ -50,6 +50,8 @@
 		"report.wrong_size": "已找到，但其大小为 %1 字节，而 MAME 期望的是 %2 字节",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "机器以哪个 BIOS 版本启动。默认值为 MAME 的默认值。录像回放需要同一个版本。",
+		"setting.cartsave": "卡带存档内存",
+		"setting.cartsave.about": "卡带用来保存游戏的电池供电内存。From MAME's list：MAME 软件列表为该游戏给出的容量，游戏按文件的 SHA-1 查找；列表中没有的游戏则没有。32 KB 为任何卡带提供这么多，None 则不提供。机器会读取它，因此录像回放需要相同的值。",
 		"setting.machine": "机器",
 		"setting.machine.about": "此项目是哪一台机器，以 MAME 对它的名称表示。该选择会保存在项目中，并记录在录像中。%1。",
 		"setting.switch": "%1",

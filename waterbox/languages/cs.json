@@ -56,6 +56,8 @@
 		"report.wrong_size": "nalezeno, ale má %1 bajtů a MAME očekává %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Kterou z verzí BIOS stroje to startuje. Výchozí je MAME. Film k přehrání potřebuje tu samou.",
+		"setting.cartsave": "Paměť pro uložení na cartridgi",
+		"setting.cartsave.about": "Paměť zálohovaná baterií, do které cartridge ukládá hru. From MAME's list: velikost, kterou hře dává seznam softwaru MAME, nalezená podle SHA-1 souboru, a žádná pro hru, kterou seznam nezná. 32 KB dá takovou paměť každé cartridgi a None žádnou. Stroj ji čte, takže film potřebuje ke přehrání stejnou hodnotu.",
 		"setting.machine": "Stroj",
 		"setting.machine.about": "Který stroj tento projekt je, podle názvu, který pro něj používá MAME. Volba se uloží do projektu a zapíše do filmu. %1.",
 		"setting.switch": "%1",

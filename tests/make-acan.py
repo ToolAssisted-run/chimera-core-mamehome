@@ -25,6 +25,10 @@ off and, for ever:
     &E80202, a held button reading 1) into the words at &FC0008 and &FC000A;
   - gives palette entry 0, the screen's backdrop, the count mixed with the
     pads, so the picture changes as it runs.
+Before its loop it reads the cartridge's save memory (the byte at &EC0001 + 2n
+is its byte n): byte 0 into the word at &FC000C and byte 1 into &FC000E, as
+they were at power-on; then it writes byte 1 plus one back to byte 1, and
+&5A to byte 0. A cartridge with no save memory reads &FF and keeps nothing.
 &FC0030 holds "ACNT" (as the bytes of MAME's little-endian copy of the RAM
 read it) once the program runs. Made with "nopad" it reads no pad, so every
 frame is a frame that did not read its controls.
@@ -219,6 +223,14 @@ def program(nopad):
     op(0x217C, 0x4341, 0x544E, 0x0030)      # move.l #$4341544e,$30(a0): "ACNT" in MAME's copy
     op(0x4290)                              # clr.l (a0)
     op(0x42A8, 0x0008)                      # clr.l 8(a0)
+    op(0x45F9, 0x00EC, 0x0001)              # lea $ec0001,a2: the save memory's byte 0
+    op(0x7000, 0x1012)                      # moveq #0,d0 / move.b (a2),d0
+    op(0x3140, 0x000C)                      # move.w d0,12(a0): byte 0 at power-on
+    op(0x7000, 0x102A, 0x0002)              # moveq #0,d0 / move.b 2(a2),d0
+    op(0x3140, 0x000E)                      # move.w d0,14(a0): byte 1 at power-on
+    op(0x5200)                              # addq.b #1,d0
+    op(0x1540, 0x0002)                      # move.b d0,2(a2): byte 1 plus one
+    op(0x14BC, 0x005A)                      # move.b #$5a,(a2): byte 0
     loop = len(w)
     op(0x4A51, 0x6BFC)                      # w1: tst.w (a1) / bmi w1: out of the vertical blank
     op(0x4A51, 0x6AFC)                      # w2: tst.w (a1) / bpl w2: until the next one starts

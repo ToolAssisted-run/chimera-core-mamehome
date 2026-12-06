@@ -14,7 +14,14 @@ pin="$(git -C "$root" ls-files -s extern/mame | awk '{print $2}')"
 url="$(git -C "$root" config -f .gitmodules submodule.extern/mame.url)"
 if [ -e "$dir/.git" ]; then
 	have="$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)"
-	[ "$have" = "$pin" ] && { echo "extern/mame is at $pin"; exit 0; }
+	if [ "$have" = "$pin" ]; then
+		# a checkout made before mame-sparse.txt last changed gets what it adds
+		if [ "$(git -C "$dir" config --bool core.sparseCheckout)" = true ]; then
+			grep -v '^#' "$here/mame-sparse.txt" | git -C "$dir" sparse-checkout set --no-cone --stdin
+		fi
+		echo "extern/mame is at $pin"
+		exit 0
+	fi
 	echo "extern/mame is checked out at ${have:-nothing}, not the pinned $pin" >&2
 	exit 1
 fi

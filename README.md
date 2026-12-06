@@ -55,7 +55,8 @@ and the movie records it.
   is the Super A'Can's lockout chip ROM (`umc6650.bin`, 16 bytes) beside
   its three internal ROMs (`internal_68k.bin`, `internal_6502_1.bin`,
   `internal_6502_2.bin`).
-- **Save data** (optional): the files Export Save Data wrote.
+- **Save data** (optional): the files Export Save Data wrote. A Super
+  A'Can cartridge's save memory is `cartslot.nv`.
 
 The package carries no ROM.
 
@@ -90,6 +91,18 @@ project that takes it as its game starts with the disk as it was left. A
 BBC Micro's disc (`.ssd`, `.dsd`) the machine wrote to is not handed out:
 it is another format, which the core does not write yet.
 
+## Super A'Can save memory
+
+Six Super A'Can games keep their saves in 32 KB of battery-backed memory
+on the cartridge. MAME's software list says which; the core carries that
+list and finds a game by its file's SHA-1, so the cartridge file of one of
+those games gets its memory. The Cartridge Save Memory setting gives 32 KB
+to a game the list does not know (a translation, a homebrew) or takes the
+memory away. The memory is part of the machine (savestates, rewind), Export
+Save Data hands it out as `cartslot.nv`, and a project that takes that file
+as save data starts with it. The finding by SHA-1 has not been tried on a
+real game: there is none here.
+
 ## Settings
 
 Besides the machine: its BIOS where MAME has more than one, and each switch
@@ -116,9 +129,7 @@ the machine: a movie needs the same values.
   game has been tried. MAME marks its sound and graphics as imperfect, and
   its software list marks 8 of the 12 games as partly working and 4 as not
   working (Formosa Duel, Speedy Dragon, Super Taiwanese Baseball League,
-  Rebel Star). A cartridge's battery-backed save memory is not there: MAME
-  gives it only to a game loaded from its software list, which the core
-  does not read, so a game that saves cannot keep its save.
+  Rebel Star).
 
 ## Using it in Chimera
 

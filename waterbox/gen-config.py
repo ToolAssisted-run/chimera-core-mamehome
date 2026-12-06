@@ -356,6 +356,9 @@ EXTENSIONS = {
     "a7800": [".a78"], "intv": [".int", ".itv"], "vectrex": [".vec", ".gam"], "channelf": [".chf"],
     "cpc6128": [".dsk", ".cdt", ".sna"], "gx4000": [".cpr"], "ti83": [".83p", ".83g"],
 }
+# the machines whose cartridge save memory the core finds in MAME's software
+# list (patch 0014), and so have the Cartridge Save Memory setting
+CART_SAVE = {"supracan"}
 # the shape a system's screen was shown in, where it is not 4:3
 SHAPE = {"VEC": (480, 640), "TI83": (480, 320)}
 
@@ -432,6 +435,21 @@ def main():
                                     "the same value to play back. The default is MAME's.", what, sw["name"]),
                 "when": []})["when"].append(name)
     settings += list(decls.values())
+    # a cartridge's battery-backed memory, which MAME gives a cartridge file
+    # only through the core's copy of its software list (patch 0014): this
+    # setting gives it to a game the list does not know (a translation, a
+    # homebrew) or takes it away
+    cart_save = [name for name, _, _ in chosen if name in CART_SAVE]
+    if cart_save:
+        settings.append({
+            "name": "cartsave", "display": text("setting.cartsave", "Cartridge save memory"), "type": "enum",
+            "options": ["From MAME's list", "32 KB", "None"], "default": "From MAME's list",
+            "description": text("setting.cartsave.about", "The battery-backed memory a cartridge saves the game in. "
+                                "From MAME's list: the size MAME's software list gives the game, found by the file's "
+                                "SHA-1, and none for a game the list does not know. 32 KB gives any cartridge that "
+                                "much, and None gives none. The machine reads it, so a movie needs the same value "
+                                "to play back."),
+            "when": cart_save})
 
     config = json.load(open(os.path.join(HERE, "waterbox.template.json")))
     config["systemNames"] = {s: labels[s] for s in dict.fromkeys(s for _, s, _ in chosen)}

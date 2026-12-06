@@ -50,6 +50,8 @@
 		"report.wrong_size": "見つかりましたが、%1 バイトで、MAME は %2 バイトを想定しています",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "機械の BIOS のどのバージョンで起動するか。既定値は MAME のものです。ムービーを再生するには、同じものが必要です。",
+		"setting.cartsave": "カートリッジのセーブメモリ",
+		"setting.cartsave.about": "カートリッジがゲームを保存する、電池でバックアップされたメモリ。From MAME's list: MAME のソフトウェアリストがそのゲームに与える容量で、ゲームはファイルの SHA-1 で見つけます。リストにないゲームにはありません。32 KB はどのカートリッジにもその容量を与え、None は与えません。機械がこれを読むので、ムービーを再生するには同じ値が必要です。",
 		"setting.machine": "機械",
 		"setting.machine.about": "このプロジェクトはどの機械か。MAME での名前で示します。選択はプロジェクトに保存され、ムービーに記録されます。%1。",
 		"setting.switch": "%1",

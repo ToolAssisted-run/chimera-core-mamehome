@@ -50,6 +50,8 @@
 		"report.wrong_size": "已找到,但大小為 %1 位元組,MAME 預期為 %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "機器以哪一個 BIOS 版本啟動。預設為 MAME 的設定。錄影需要相同的版本才能播放。",
+		"setting.cartsave": "卡匣存檔記憶體",
+		"setting.cartsave.about": "卡匣用來儲存遊戲的電池供電記憶體。From MAME's list：MAME 軟體清單為該遊戲給出的容量，遊戲依檔案的 SHA-1 尋找；清單中沒有的遊戲則沒有。32 KB 為任何卡匣提供這麼多，None 則不提供。機器會讀取它，因此影片重播需要相同的值。",
 		"setting.machine": "機器",
 		"setting.machine.about": "此專案是哪一台機器,依 MAME 對它的命名。選擇會儲存在專案中,並記錄在錄影中。%1。",
 		"setting.switch": "%1",

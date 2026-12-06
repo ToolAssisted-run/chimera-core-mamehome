@@ -56,6 +56,8 @@
 		"report.wrong_size": "znaleziony, ale ma %1 bajtów, a MAME oczekuje %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Która z wersji BIOS maszyny jest używana na starcie. Domyślna jest wybrana przez MAME. Nagranie potrzebuje tej samej, aby się odtworzyć.",
+		"setting.cartsave": "Pamięć zapisu kartridża",
+		"setting.cartsave.about": "Podtrzymywana bateryjnie pamięć, w której kartridż zapisuje grę. From MAME's list: rozmiar, jaki gra ma na liście oprogramowania MAME, odnalezionej po SHA-1 pliku, i brak pamięci dla gry, której lista nie zna. 32 KB daje tyle każdemu kartridżowi, a None nie daje żadnej. Maszyna ją odczytuje, więc film potrzebuje tej samej wartości, aby się odtworzyć.",
 		"setting.machine": "Maszyna",
 		"setting.machine.about": "Która maszyna jest tym projektem, według nazwy MAME. Wybór jest zapisywany w projekcie i zapisywany w nagraniu. %1.",
 		"setting.switch": "%1",

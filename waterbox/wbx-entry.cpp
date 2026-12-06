@@ -137,6 +137,11 @@ ECL_EXPORT int Init(void)
 			return 0;
 		}
 	}
+	/* a cartridge's save memory, where the machine has the setting: as MAME's
+	 * software list says, none, or always (for a game the list does not know) */
+	char cart_save[64];
+	if (wbx_setting_str("cartsave", cart_save, sizeof cart_save) > 0 && strcmp(cart_save, "From MAME's list") != 0)
+		mame_set_cart_save(cart_save);
 	/* what the machine powers on remembering: the Save data slot's files */
 	char entry[512];
 	const int32_t saves = wbx_slot_count("savedata");

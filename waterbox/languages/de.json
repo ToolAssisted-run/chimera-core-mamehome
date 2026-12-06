@@ -53,6 +53,8 @@
 		"report.wrong_size": "gefunden, aber es ist %1 Byte groß, und MAME erwartet %2",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "Mit welcher der BIOS-Versionen der Maschine sie startet. Die Vorgabe ist die von MAME. Ein Film braucht dieselbe, um abzulaufen.",
+		"setting.cartsave": "Speicherplatz auf dem Modul",
+		"setting.cartsave.about": "Der batteriegepufferte Speicher, in dem ein Modul das Spiel sichert. From MAME's list: die Größe, die MAMEs Softwareliste dem Spiel gibt, gefunden über den SHA-1 der Datei, und keiner für ein Spiel, das die Liste nicht kennt. 32 KB gibt jedem Modul so viel, None gibt keinen. Die Maschine liest ihn, deshalb braucht ein Film denselben Wert, um abzulaufen.",
 		"setting.machine": "Maschine",
 		"setting.machine.about": "Welche Maschine dieses Projekt ist, nach MAMEs Namen dafür. Die Wahl wird im Projekt gespeichert und im Film festgehalten. %1.",
 		"setting.switch": "%1",

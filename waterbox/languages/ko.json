@@ -50,6 +50,8 @@
 		"report.wrong_size": "찾았지만, 크기가 %1바이트인데 MAME은 %2바이트를 기대합니다",
 		"setting.bios": "BIOS",
 		"setting.bios.about": "머신이 시작할 때 쓰는 BIOS 버전입니다. 기본값은 MAME의 것입니다. 무비가 재생되려면 같은 버전이 필요합니다.",
+		"setting.cartsave": "카트리지 저장 메모리",
+		"setting.cartsave.about": "카트리지가 게임을 저장하는 배터리 백업 메모리입니다. From MAME's list: MAME 소프트웨어 목록이 게임에 주는 크기이며, 게임은 파일의 SHA-1로 찾습니다. 목록이 모르는 게임에는 없습니다. 32 KB는 어떤 카트리지에도 그만큼을 주고, None은 주지 않습니다. 기계가 이를 읽으므로 무비를 재생하려면 같은 값이 필요합니다.",
 		"setting.machine": "머신",
 		"setting.machine.about": "MAME이 붙인 이름으로 본, 이 프로젝트의 머신입니다. 선택은 프로젝트에 저장되고 무비에 기록됩니다. %1.",
 		"setting.switch": "%1",
