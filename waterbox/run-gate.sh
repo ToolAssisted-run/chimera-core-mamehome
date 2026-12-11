@@ -629,6 +629,15 @@ if [ -x "$run" ] && [ -f "$pkg" ]; then
 	row9() { od -An -tx1 -j $((0x8011)) -N1 "$1" 2> /dev/null | tr -d ' '; }
 	check "gx4000: a project's movie reaches the machine in Chimera's engine" "joystick row: $(row9 "$work/gx-up.engine.ram") held, $(row9 "$work/gx-idle.engine.ram") idle" \
 		sh -c "grep -q '^frames=200' '$work/gx-up.engine' && [ '$(row9 "$work/gx-up.engine.ram")' = fe ] && [ '$(row9 "$work/gx-idle.engine.ram")' = ff ]"
+	# A Turbo seek runs frames without drawing them and stores states on the
+	# way: each must be the same bytes as a state stored after the same frames
+	# drawn (Chimera's turbo states check). The test cartridge gives the
+	# border another colour every frame.
+	"$run" --project "$work/gx-idle.chimeraProject" "$pkg" --files "$work/gx" \
+		--check-turbo-states 60,120,200 > "$work/gx-turbo.log" 2>&1 && turbo_rc=0 || turbo_rc=$?
+	check "gx4000: a state stored drawn or not is the same" \
+		"frames 60, 120 and 200 (Turbo seek): $(grep -c ': the same' "$work/gx-turbo.log") the same; $(grep -m1 -A1 'differs\|rror' "$work/gx-turbo.log" | tr '\n' ' ' | cut -c1-100)" \
+		sh -c "[ $turbo_rc = 0 ] && [ \$(grep -c ': the same' '$work/gx-turbo.log') = 3 ]"
 	if [ -f "$roms/intv/settings" ]; then
 		fw=""
 		for f in exec.bin ro-3-9503-003.u21; do fw="$fw --firmware $f=$roms/intv/$f"; done
@@ -648,6 +657,7 @@ if [ -x "$run" ] && [ -f "$pkg" ]; then
 	fi
 else
 	report SKIP "gx4000: a project's movie reaches the machine in Chimera's engine" "no chimera-run at $run, or no package"
+	report SKIP "gx4000: a state stored drawn or not is the same" "no chimera-run at $run, or no package"
 fi
 tests="$chimera_root/build/meson-linux/source/ui/test-packages"
 if [ -x "$tests" ] && [ -f "$pkg" ]; then

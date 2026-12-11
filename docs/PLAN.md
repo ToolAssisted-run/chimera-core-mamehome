@@ -439,3 +439,22 @@ to byte 0:
 
 Not tried: the finding by SHA-1 on a real game's file (there is none
 here), and the Atari 7800's battery cartridges with the new handling.
+
+## The test script runs Chimera's turbo states check (2026-12-11)
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. Such a state must
+be the same bytes as one stored after the same frames drawn, or TAStudio's
+state history check reports it as bad. The owner decided that every core's
+test script checks this (user-decided, 2026-12-10). This core already
+passes: `SetRenderingEnabled` is ignored and MAME draws every frame.
+
+`run-gate.sh` now runs `chimera-run --check-turbo-states 60,120,200` on the
+GX4000 test cartridge's idle project in Chimera's engine (the cartridge
+gives the border another colour every frame) and fails when a frame
+differs. It ran against the published package of this commit
+(nightly-2026-12-06, ed391499), through the gate's own lines with its
+helpers, not the whole gate, which builds MAME twice: the same at all
+three frames, states of 6,710,202 bytes, 3.3 s for the check's four runs.
+With a stand-in `chimera-run` that reports a difference, the test failed;
+the core itself was not broken on purpose, which needs a build.
